@@ -16,12 +16,25 @@ export async function getSaleProducts(limit) {
 }
 export async function getProductById(id) {
     const res = await axiosClient.get(`/products/${id}`);
-    return res.data;
+    const payload = res.data;
+    return payload?.data ?? payload?.product ?? payload;
 }
 export async function getProductsByPageSize(params={}){
     const res = await axiosClient.get('/productsByPageSize', { params });
     return res.data;
 
+}
+export async function createProduct(data) {
+    const res = await axiosClient.post('/products', data);
+    return res.data;
+}
+export async function updateProduct(id, data) {
+    const res = await axiosClient.post(`/products/${id}`, data);
+    return res.data;
+}
+export async function deleteProduct(id) {
+    const res = await axiosClient.delete(`/products/${id}`);
+    return res.data;
 }
 export async function getProductsByCategorySlug(slug, params = {}) {
     const res = await axiosClient.get(`/productsByCategorySlug/${slug}`, { params });

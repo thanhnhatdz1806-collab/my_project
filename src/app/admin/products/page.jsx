@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getProductsByPageSize } from "@/services/productServices";
+import Link from "next/link";
+import { getProductsByPageSize, deleteProduct } from "@/services/productServices";
 import { AdminTable } from "@/components/admin/table/AdminTable";
 import Pagination from "@/components/common/Pagination";
 
@@ -33,6 +34,21 @@ export default function ProductsAdmin() {
     fetchProducts();
   }, [page]);
 
+  async function handleDeleteProduct(id) {
+    const confirmed = window.confirm("Bạn có chắc muốn xóa sản phẩm này không?");
+    if (!confirmed) return;
+    try {
+      setLoading(true);
+      await deleteProduct(id);
+      setProducts((prev) => prev.filter((product) => product.id !== id));
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      window.alert("Xóa sản phẩm thất bại. Vui lòng thử lại.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const handlePageChange = (newPage) => {
     setPage(newPage);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -43,16 +59,19 @@ export default function ProductsAdmin() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Quản lý Sản Phẩm</h1>
 
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <Link
+          href="/admin/products/create"
+          className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+        >
           + Thêm Sản phẩm
-        </button>
+        </Link>
       </div>
 
       <div className="bg-white rounded-lg shadow overflow-hidden">
         {loading ? (
           <p className="p-6 text-gray-500">Đang tải...</p>
         ) : (
-          <AdminTable products={products} />
+          <AdminTable products={products} onDeleteProduct={handleDeleteProduct} />
         )}
       </div>
 
